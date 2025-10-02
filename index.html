@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vis1</title>
+
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- include THREE.js -->
+    <script src="three.js/build/three.js"></script>
+
+    <!-- include d3.js -->
+    <script src="https://d3js.org/d3.v6.js"></script>
+    <script src="https://d3js.org/d3-color.v1.min.js"></script>
+
+    <!-- include Vis1 script -->
+    <script src="js/shader.js"></script>
+    <script src="js/ShaderManager.js"></script>
+    <script src="js/volume.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/vis1.js"></script>
+    <script src="js/FBO.js"></script>
+    <script src="js/histogram.js"></script>
+
+</head>
+
+<!-- call init function when page has loaded -->
+<body onload="init()">
+
+<h1>Vis1 Exercise</h1>
+<h2>Felix Weilharter, Melanie Schiebel</h2>
+
+<!-- data selector -->
+<p>Select your data here: <input id="upload" type="file"></p>
+
+<div class="controls-container">
+    <div class="compositing-mode">
+        <p>
+            Compositing Mode:
+            <label>
+                <input type="radio" id = "mip" name="dataOption" value="option1" checked> Maximum Intensity Projection
+            </label>
+            <label>
+                <input type="radio" id ="first hit" name="dataOption" value="option2"> First-Hit
+            </label>
+            <label>
+                <input type="radio" id ="alphaComp" name="dataOption" value="option3"> Alpha Compositing
+            </label>
+
+    </div>
+
+    <div id="exponentSliderContainer" style="display: none;">
+        <label for="exponentSlider">Exponent for Alpha Compositing:</label>
+        <input type="range" id="exponentSlider" min="0.1" max="8" value="1.8" step="0.1" onchange="updateExponent(this.value)">
+        <span id="exponentSliderValue">1.8</span>
+    </div>
+
+</div>
+<div class="container">
+
+    <!-- volume rendering container -->
+    <div id="viewContainer"></div>
+
+    <!-- container for interactive transfer function -->
+    <div id="tfContainer"></div>
+
+    <input type="color" id="colorPicker" value="#ff0000">
+
+</div>
+
+
+
+</body>
+</html>

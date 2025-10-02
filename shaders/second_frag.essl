@@ -1,0 +1,140 @@
+uniform highp sampler2D RayStart;
+uniform highp sampler2D RayStop;
+uniform mediump sampler3D Volume;
+uniform float samplingRate;
+varying vec3 vertexPos;
+
+uniform float isoValue;
+uniform float intensity;
+uniform int mode;
+uniform vec3 surfaceColor;
+uniform float minDensity;
+uniform float maxDensity;
+uniform float scale;
+
+vec3 calculateGradient(vec3 position)
+{
+    float epsilon = 0.008;
+    float x = texture(Volume, position + vec3(epsilon, 0.0, 0.0)).x - texture(Volume, position - vec3(epsilon, 0.0, 0.0)).x;
+    float y = texture(Volume, position + vec3(0.0, epsilon, 0.0)).x - texture(Volume, position - vec3(0.0, epsilon, 0.0)).x;
+    float z = texture(Volume, position + vec3(0.0, 0.0, epsilon)).x - texture(Volume, position - vec3(0.0, 0.0, epsilon)).x;
+
+    return normalize(vec3(x, y, z));
+}
+
+vec3 phongShading(vec3 posCurr, vec3 gradient)
+{
+    vec3 viewDirection = normalize(-posCurr);
+    vec3 lightDirection = -viewDirection;
+
+    float ambientStrength = 0.3;
+    float diffuseStrength = 0.7;
+    float specularStrength = 0.4;
+    float shininess = 1.0;
+
+    vec3 normal = normalize(gradient);
+
+    vec3 ambient = ambientStrength * surfaceColor;
+    vec3 diffuse = diffuseStrength * max(dot(normal, -lightDirection), 0.0) * surfaceColor;
+
+    vec3 reflectDirection = reflect(lightDirection, normal);
+    float spec = max(dot(viewDirection, reflectDirection), 0.0);
+    vec3 specular = specularStrength * spec * vec3(1.0, 1.0, 1.0);
+
+    return ambient + diffuse + specular;
+}
+
+vec4 transferFunction(float density) {
+
+    float exponent = pow((density / maxDensity), scale);
+
+    vec4 color = vec4(0.0);
+    if (exponent > 0.0 && exponent <= 0.1) {
+        color = vec4(0.0, 0.0, 0.5, exponent);
+    } else if (exponent > 0.1 && exponent <= 0.2) {
+        color = vec4(0.0, 0.0, 1.0, exponent);
+    } else if (exponent > 0.2 && exponent <= 0.3) {
+        color = vec4(0.0, 0.5, 1.0, exponent);
+    } else if (exponent > 0.3 && exponent <= 0.4) {
+        color = vec4(0.0, 1.0, 0.0, exponent);
+    } else if (exponent > 0.4 && exponent <= 0.5) {
+        color = vec4(1.0, 1.0, 0.0, exponent);
+    } else if (exponent > 0.5 && exponent <= 0.6) {
+        color = vec4(1.0, 0.5, 0.0, exponent);
+    } else if (exponent > 0.6 && exponent <= 0.7) {
+        color = vec4(1.0, 0.0, 0.0, exponent);
+    } else if (exponent > 0.7) {
+        color = vec4(1.0, 1.0, 1.0, exponent);
+    }
+    return color;
+}
+
+void main()
+{
+    vec2 coord = 0.5 * (vertexPos.xy + 0.5);
+    vec3 rayStart = texture(RayStart, coord).rgb;
+    vec3 rayStop = texture(RayStop, coord).rgb;
+
+    if (rayStart == rayStop) {
+        discard;
+        return;
+    }
+
+    vec3 ray = rayStop - rayStart;
+    float rayLength = length(ray);
+    vec3 rayDirection = abs(ray);
+    vec3 stepVector = samplingRate * ray / rayLength;
+
+    vec3 posCurr = rayStart;
+    vec3 posNext = rayStart;
+    float maximum_intensity = 0.0;
+    float interpolationFactor = 0.0;
+    float densityCurr = texture(Volume, posCurr).x;
+
+    vec4 color = vec4(0.0);
+
+    for (float i = 0.0; i < rayLength; i += samplingRate) {
+
+        posNext += stepVector;
+
+        // Maximum intensity projection
+        if (mode == 0) {
+            float intensity = texture(Volume, posCurr).x;
+            if (intensity > maximum_intensity) {
+                maximum_intensity = intensity;
+            }
+        }
+
+        // First Hit
+        else if (mode == 1) {
+            float densityNext = texture(Volume, posCurr + stepVector).x;
+
+            if (min(densityCurr, densityNext) < isoValue && isoValue <= max(densityCurr, densityNext)) {
+
+                interpolationFactor = (isoValue - densityCurr) / (densityNext - densityCurr);
+                vec3 hitPos = posCurr + interpolationFactor * stepVector;
+
+                // PHONG SHADING
+                vec3 gradient = calculateGradient(hitPos);
+                color = vec4(phongShading(posCurr, gradient), intensity);
+                break;
+            }
+            densityCurr = densityNext;
+        }
+
+        // Alpha compositing
+        else if (mode == 2) {
+            float density = texture(Volume, posCurr).x;
+            vec4 voxelColor = transferFunction(density); // Verwendung der Transferfunktion
+
+            // Front-to-back alpha compositing
+            color.rgb += (1.0 - color.a) * voxelColor.a * voxelColor.rgb;
+            color.a += (1.0 - color.a) * voxelColor.a;
+
+            if (color.a >= 0.95) break;
+        }
+        posCurr = posNext;
+    }
+
+    gl_FragColor = mode == 0 ? vec4(1.0, 1.0, 1.0, maximum_intensity) : color;
+}

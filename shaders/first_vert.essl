@@ -1,0 +1,16 @@
+varying vec3 color;
+
+void main() {
+
+    if (position.x > 0.5) color.x = 1.0;
+    else color.x = 0.0;
+
+    if (position.y > 0.5) color.y = 1.0;
+    else color.y = 0.0;
+
+    if (position.z > 0.5) color.z = 1.0;
+    else color.z = 0.0;
+
+    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+}

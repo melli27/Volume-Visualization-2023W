@@ -1,3 +1,4 @@
+[![Demo Website](https://img.shields.io/badge/Demo-GitHub%20Pages-blue?logo=github)](https://melli27.github.io/Volume-Visualization-2023W/)
 ## How to Use
 
 Load one of the provided volume files through the GUI.
@@ -15,8 +16,6 @@ By sliding left or right, you can adjust the density, by dragging the circle up 
 
 When 'Alpha Compositing' is chosen, you can use the bar to adjust the scale of the exponent. The lower you choose it,
 the stronger low density sections get displayed. If its set high, high density areas are emphasized more.
-
-## Framework Description
 
 ## Framework Description
 

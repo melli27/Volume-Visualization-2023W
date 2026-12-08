@@ -1,7 +1,27 @@
-[![Demo Website](https://img.shields.io/badge/Demo-GitHub%20Pages-blue?logo=github)](https://melli27.github.io/Volume-Visualization-2023W/)
+<h1 align="center">Volume Visualization</h1>
+
+<p align="center">
+  Interactive GPU volume ray casting in the browser with three.js and d3.js<br>
+  <sub>Vis1 Exercise · Felix Weilharter, Melanie Schiebel</sub>
+</p>
+
+<p align="center">
+  <a href="https://melli27.github.io/Volume-Visualization-2023W/">
+    <img src="https://img.shields.io/badge/▶%20Live%20Demo-Open%20in%20Browser-2ea44f?style=for-the-badge&logo=github" alt="Live Demo">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://melli27.github.io/Volume-Visualization-2023W/">
+    <img src="docs/screenshot.png" alt="Screenshot of the volume visualization: lobster dataset rendered with alpha compositing next to the transfer function histogram" width="900">
+  </a>
+</p>
+
+---
+
 ## How to Use
 
-Load one of the provided volume files through the GUI.
+Load your own volume file through the GUI, or pick one of the preset datasets (beetle, head, lobster) from the dropdown.
 Rotate the orbit camera around the bounding box using the left mouse button. Zoom using the scroll wheel.
 
 Then choose a Compositing Mode to decide how the Data should be rendered.

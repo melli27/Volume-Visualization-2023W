@@ -42,8 +42,11 @@ let acExponent = 1.8;
 function init() {
     // volume viewer
     container = document.getElementById("viewContainer");
-    canvasWidth = window.innerWidth * 0.7;
-    canvasHeight = window.innerHeight * 0.7;
+    canvasWidth = window.innerWidth * 0.65;
+    // fill the remaining height below the controls so the page doesn't scroll vertically
+    // (minus 10px container padding, 8px body margin and a little slack)
+    const availableHeight = window.innerHeight - container.getBoundingClientRect().top - 22;
+    canvasHeight = Math.max(300, availableHeight);
 
     // WebGL renderer
     renderer = new THREE.WebGLRenderer();
@@ -53,6 +56,13 @@ function init() {
     // read and parse volume file
     fileInput = document.getElementById("upload");
     fileInput.addEventListener('change', readFile);
+
+    // load one of the preset datasets from the assets folder
+    document.getElementById("presetSelect").addEventListener('change', function () {
+        if (!this.value) return;
+        fileInput.value = "";
+        loadPreset(this.value);
+    });
 
     // add event listener for compositing mode
     document.getElementById('mip')
@@ -130,6 +140,27 @@ function readFile() {
         minMaxDensity();
     };
     reader.readAsArrayBuffer(fileInput.files[0]);
+    document.getElementById("presetSelect").selectedIndex = 0;
+}
+
+/**
+ * Loads a preset volume file from the given URL.
+ */
+async function loadPreset(url) {
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(response.status + " " + response.statusText);
+        const buffer = await response.arrayBuffer();
+        console.log("preset loaded: " + url);
+
+        volume = new Volume(new Uint16Array(buffer));
+
+        resetVis();
+        minMaxDensity();
+    } catch (e) {
+        console.error("Could not load preset " + url + ": " + e);
+        alert("Could not load preset dataset. Make sure the page is served from a local web server.");
+    }
 }
 
 /**

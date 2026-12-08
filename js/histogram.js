@@ -1,7 +1,7 @@
 class Histogram {
 
     width = window.innerWidth * 0.3;
-    height = window.innerHeight * 0.7;
+    height = canvasHeight || window.innerHeight * 0.7;
     margin = {top: this.height / 5, right: this.width / 10, bottom: this.height / 5, left: this.width / 10};
     numberOfBins = 100;
 

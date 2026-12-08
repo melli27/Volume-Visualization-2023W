@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://melli27.github.io/Volume-Visualization-2023W/">
-    <img src="https://img.shields.io/badge/▶%20Live%20Demo-Open%20in%20Browser-2ea44f?style=for-the-badge&logo=github" alt="Live Demo">
+    <img src="https://img.shields.io/badge/Live%20Demo-Open%20in%20Browser-2ea44f?style=for-the-badge&logo=github" alt="Live Demo">
   </a>
 </p>
 
